@@ -31,7 +31,9 @@ export function ShowTabs({ views }: { views: EventView[] }) {
     for (const v of base) m.set(v.event.city, (m.get(v.event.city) ?? 0) + 1);
     return m;
   }, [base]);
-  const cities = useMemo(() => [HOME, ...[...counts.keys()].filter((c) => c !== HOME).sort()], [counts]);
+  // Top Indian cities are always listed (0 if nothing yet), plus any other city that has shows.
+  const TOP = ["Mumbai", "Delhi NCR", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Goa", "Kochi", "Chandigarh"];
+  const cities = useMemo(() => [HOME, ...TOP, ...[...counts.keys()].filter((c) => c !== HOME && !TOP.includes(c)).sort()], [counts]);
   const inCity = base.filter((v) => city === "all" || v.event.city === city);
   const groups: Record<Tab, EventView[]> = {
     act: inCity.filter((v) => ["hot", "soon"].includes(ticketTone(v.statusLine))),
