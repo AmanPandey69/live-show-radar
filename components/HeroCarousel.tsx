@@ -56,7 +56,7 @@ export function HeroCarousel({ slides, stats }: { slides: Slide[]; stats: React.
               An AI agent for music fans in India: it watches ticket sites, news and Google for every artist you follow and emails you the moment a show (and its early-bird) drops.
             </p>
             <div className="flex flex-wrap gap-2 mt-4">
-              <Link href="/try" className="btn btn-primary">✨ Try the AI live</Link>
+              <Link href="/try" className="btn btn-primary">✨ Scan a poster with AI</Link>
               <a href="#shows" className="btn">Browse real shows</a>
             </div>
             {s?.target && <div key={`cd-${s.id}`} className="reveal mt-5"><BigCountdown at={s.target} label={s.targetLabel} /></div>}

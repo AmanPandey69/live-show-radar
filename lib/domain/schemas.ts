@@ -74,6 +74,10 @@ export const ExtractionZ = z.object({
 });
 export type Extraction = z.infer<typeof ExtractionZ>;
 
+/** Vision output: the poster's visible text copied verbatim, so evidence quotes can be checked against it. */
+export const VisionZ = ExtractionZ.extend({ transcript: z.string().max(5000) });
+export type VisionExtraction = z.infer<typeof VisionZ>;
+
 export const VerificationZ = z.object({
   fields: z.array(
     z.object({

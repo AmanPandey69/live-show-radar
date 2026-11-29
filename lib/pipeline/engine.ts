@@ -122,7 +122,10 @@ export class Engine {
     const hints = this.artists.filter((a) => a.enabled).map((a) => a.name);
     if (o.image) {
       const r = await aiVision(this.gemini, { image: o.image, caption: o.text, today: this.today(), artistHints: hints });
-      if (r.ok) return r.data.events.map((c) => ({ c, ai: true }));
+      if (r.ok) {
+        o.text = `${o.text}\n${r.data.transcript}`; // truth gate checks poster quotes against the transcript
+        return r.data.is_event_announcement ? r.data.events.map((c) => ({ c, ai: true })) : [];
+      }
       this.log(`vision fallback: ${r.reason}`);
     } else {
       const r = await aiExtract(this.gemini, { text: o.text, url: o.url, today: this.today(), artistHints: hints, priority: this.priorityFor(matches), cacheKey: o.content_hash });

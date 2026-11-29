@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
-  CandidateZ, ExtractionZ, ResolutionZ, ScoutZ, VerificationZ, WhisperZ, WhyZ,
-  type Candidate, type Extraction, type Resolution, type Scout, type Verification, type WhisperOut,
+  CandidateZ, ExtractionZ, ResolutionZ, ScoutZ, VerificationZ, VisionZ, WhisperZ, WhyZ,
+  type Candidate, type Extraction, type Resolution, type Scout, type Verification, type VisionExtraction, type WhisperOut,
 } from "@/lib/domain/schemas";
 import type { CallPriority, CallResult, Gemini } from "./gemini";
 
@@ -38,13 +38,14 @@ ${p.text.slice(0, 12000)}
   });
 }
 
-export async function aiVision(g: Gemini, p: { image: { mimeType: string; base64: string }; caption: string; today: string; artistHints: string[] }): Promise<CallResult<Extraction>> {
+export async function aiVision(g: Gemini, p: { image: { mimeType: string; base64: string }; caption: string; today: string; artistHints: string[] }): Promise<CallResult<VisionExtraction>> {
   return g.call({
     task: "vision",
     priority: "high",
-    schema: ExtractionZ,
+    schema: VisionZ,
     system: `You read concert posters and screenshots (Instagram posts, ticket pages) for an India concert alert app.${TRUTH_RULES}
-For evidence fields, quote the exact text printed on the image (or in the caption). Today is ${p.today} (IST).`,
+FIRST copy ALL text visible in the image, verbatim, into "transcript" (keep line breaks; do not add anything that is not printed).
+Every evidence quote must then be copied from that transcript (or from the caption). Today is ${p.today} (IST).`,
     input: [
       { type: "text", text: `Artists the user follows: ${p.artistHints.slice(0, 60).join(", ")}\nCaption/notes from user: ${p.caption || "(none)"}` },
       { type: "image", mime_type: p.image.mimeType, data: p.image.base64 },
