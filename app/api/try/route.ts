@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const gemini = Gemini.fromEnv(repo);
   const t0 = Date.now();
   const today = utcToIstDate(new Date().toISOString());
-  const r = await aiExtract(gemini, { text: input, url: "https://demo.invalid/try", today, artistHints: [], priority: "normal", cacheKey: sha256(`try|${input}`) });
+  const r = await aiExtract(gemini, { text: input, url: "https://demo.invalid/try", today, artistHints: [], priority: "high", cacheKey: sha256(`try|${input}`) });
 
   let engine: "gemini" | "rules" = "gemini";
   let events = r.ok ? (r.data.is_event_announcement ? r.data.events : []) : [];
