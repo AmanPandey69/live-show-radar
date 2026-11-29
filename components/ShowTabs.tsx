@@ -46,15 +46,15 @@ export function ShowTabs({ views }: { views: EventView[] }) {
   return (
     <section id="shows" className="scroll-mt-24">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           {/* City dropdown */}
-          <label className="relative group">
+          <label className="relative group w-full sm:w-auto">
             <span className="sr-only">City</span>
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px]">📍</span>
             <select
               value={city}
               onChange={(e) => { setCity(e.target.value); row.current?.scrollTo({ left: 0 }); }}
-              className="appearance-none !rounded-full !pl-11 !pr-11 !py-3 !text-[15px] font-semibold cursor-pointer !bg-white/[.07] hover:!bg-white/[.11] !border-white/15 min-w-[220px]"
+              className="appearance-none !rounded-full !pl-11 !pr-11 !py-3 !text-[15px] font-semibold cursor-pointer !bg-white/[.07] hover:!bg-white/[.11] !border-white/15 w-full sm:w-auto sm:min-w-[220px]"
             >
               {cities.map((c) => (
                 <option key={c} value={c}>{c} ({counts.get(c) ?? 0})</option>
@@ -79,7 +79,7 @@ export function ShowTabs({ views }: { views: EventView[] }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="hidden sm:flex items-center gap-2">
           <button aria-label="Scroll left" onClick={() => go(-1)} className="btn !p-0 w-10 h-10">‹</button>
           <button aria-label="Scroll right" onClick={() => go(1)} className="btn !p-0 w-10 h-10">›</button>
         </div>

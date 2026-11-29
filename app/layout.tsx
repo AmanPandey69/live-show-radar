@@ -20,12 +20,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         <div className="aurora"><span className="a1" /><span className="a2" /><span className="a3" /></div>
         <header className="sticky top-3 z-30 px-3">
-          <div className="max-w-6xl mx-auto h-14 px-4 flex items-center gap-6 rounded-full glass !bg-[#0e0820]/90 shadow-[0_10px_40px_-20px_rgba(124,58,237,.8)]">
+          <div className="max-w-6xl mx-auto h-14 px-3 sm:px-4 flex items-center gap-3 sm:gap-6 rounded-full glass !bg-[#0e0820]/90 shadow-[0_10px_40px_-20px_rgba(124,58,237,.8)]">
             <Link href="/" className="flex items-center gap-2.5 shrink-0">
               <Logo />
               <span className="display font-bold text-[18px] tracking-tight">Live Show <span className="grad-text">Radar</span></span>
             </Link>
-            <div className="min-w-0 flex-1 flex justify-end items-center gap-2"><Nav /><NotificationBell /></div>
+            <div className="min-w-0 flex-1 flex justify-end items-center gap-1 sm:gap-2"><Nav /><NotificationBell /></div>
           </div>
         </header>
         <main className="max-w-6xl mx-auto px-4 pt-8 pb-8">{children}</main>
