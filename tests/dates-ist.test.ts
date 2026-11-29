@@ -14,7 +14,7 @@ describe("IST ↔ UTC", () => {
   });
   it("formats in IST", () => {
     expect(formatIst("2026-11-14T13:30:00Z")).toBe("Sat 14 Nov, 7:00pm IST");
-    expect(formatIst(null)).toBe("date not stated");
+    expect(formatIst(null)).toBe("date TBA");
   });
   it("humanizes durations", () => {
     expect(humanizeDuration((3 * 60 + 12) * 60_000)).toBe("3h 12m");

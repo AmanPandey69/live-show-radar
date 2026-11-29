@@ -46,7 +46,7 @@ describe("fixture replay: District sitemap → JSON-LD → event → alert", () 
     expect(alerts.map((a) => a.type)).toContain("NEW_SHOW");
     expect(ctx.mock.sent.some((m) => m.rendered.lines.some((l) => l.includes("EARLY-BIRD OPEN NOW")))).toBe(true);
     // Deadline must NOT be invented from availabilityEnds = show start.
-    expect(ctx.mock.sent[0].rendered.lines.find((l) => l.startsWith("Tickets:"))).toMatch(/deadline not stated/);
+    expect(ctx.mock.sent[0].rendered.lines.find((l) => l.startsWith("Tickets:"))).toMatch(/no deadline given/);
   });
 
   it("is idempotent: replaying the same pages creates no duplicate events or alerts", async () => {
@@ -140,8 +140,8 @@ describe("alert facts, dedupe keys and reminders", () => {
   it("status lines are explicit and never invent", () => {
     expect(ticketStatusLine([tier({ availability: "open", sale_end_at: "2026-11-15T18:29:00Z" })], NOW)).toBe("EARLY-BIRD OPEN NOW, closes Sun 15 Nov, 11:59pm IST");
     expect(ticketStatusLine([tier({ availability: "upcoming", sale_start_at: "2026-10-12T09:12:00Z" })], NOW)).toBe("EARLY-BIRD OPENS Mon 12 Oct, 2:42pm IST (in 3h 12m)");
-    expect(ticketStatusLine([tier({ availability: "open", quantity_note: "limited" })], NOW)).toMatch(/LIMITED early-bird window .*deadline not stated/);
-    expect(ticketStatusLine([], NOW)).toBe("Early-bird: not stated, check the link");
+    expect(ticketStatusLine([tier({ availability: "open", quantity_note: "limited" })], NOW)).toMatch(/LIMITED early-bird window .*no deadline given/);
+    expect(ticketStatusLine([], NOW)).toBe("No early-bird listed yet · see ticket link");
   });
 
   it("builds an .ics with three alarms per sale window", () => {

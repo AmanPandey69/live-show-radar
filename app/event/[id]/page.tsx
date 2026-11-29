@@ -6,6 +6,7 @@ import { Poster } from "@/components/Poster";
 import { SignalBars } from "@/components/SignalBars";
 import { DateBlock, TicketLine, ticketTone } from "@/components/ui";
 import { googleCalendarUrl } from "@/lib/alerts/ics";
+import { ticketLink } from "@/lib/alerts/ticket-link";
 import { decisionCard, ticketStatusLine } from "@/lib/alerts/render";
 import { isAdmin } from "@/lib/auth/admin";
 import { env } from "@/lib/config/env";
@@ -31,7 +32,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const url = `${base}/event/${e.id}`;
   const watched = tiers.filter((t) => t.sale_start_at && Date.parse(t.sale_start_at) > Date.now());
   const line = ticketStatusLine(tiers);
-  const when = e.start_at ? formatIst(e.start_at, { withYear: true }) : e.start_date_local ? `${formatIstDate(e.start_date_local)} · time not stated` : "Date not stated";
+  const when = e.start_at ? formatIst(e.start_at, { withYear: true }) : e.start_date_local ? `${formatIstDate(e.start_date_local)} · time TBA` : "Date TBA";
 
   return (
     <div className="space-y-8">
@@ -59,13 +60,13 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           </div>
         </div>
         <div className="grid sm:grid-cols-3 gap-4 mt-7 pt-6 border-t border-[var(--border)]">
-          <Info label="Venue" value={e.venue_name_raw ?? "Not stated"} />
+          <Info label="Venue" value={e.venue_name_raw ?? "TBA"} />
           <Info label="City" value={e.city} />
           <Info label="When (IST)" value={`${when}${e.doors_at ? ` · doors ${formatIst(e.doors_at).split(", ")[1]}` : ""}`} />
         </div>
         <div className="mt-6"><TicketLine line={line} /></div>
         <div className="flex flex-wrap gap-2 mt-5">
-          {e.ticket_url && <a className="btn btn-primary" href={e.ticket_url} target="_blank" rel="noreferrer">Open tickets ↗</a>}
+          {(() => { const t = ticketLink(e, sources, names.join(" ")); return <a className="btn btn-primary" href={t.url} target="_blank" rel="noreferrer" title={t.verified ? "Official ticket page" : "No verified ticket page yet: search for tickets"}>{t.label}</a>; })()}
           <a className="btn" href={`/api/event/${e.id}/ics`}>Download .ics · 24h / 1h / 10m alarms</a>
           <a className="btn" href={googleCalendarUrl(e, names.join(" + "), url, watched[0])} target="_blank" rel="noreferrer">Google Calendar</a>
           {watched[0] && <Countdown at={watched[0].sale_start_at!} label="Sale opens in" />}
@@ -79,7 +80,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           {/* Tiers */}
           <section className="panel overflow-hidden">
             <PanelHead title="Ticket tiers" right="every value quoted" />
-            {tiers.length === 0 ? <p className="muted text-sm p-5">No source states any tier. Early-bird: not stated, check the link.</p> : (
+            {tiers.length === 0 ? <p className="muted text-sm p-5">The ticket page doesn&apos;t list price tiers yet. Use Open tickets for the latest.</p> : (
               <div className="divide-y divide-[var(--border)]">
                 {tiers.map((t) => (
                   <div key={t.id} className="p-5">
@@ -95,11 +96,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                       </div>
                     </div>
                     <div className="grid sm:grid-cols-3 gap-3 mt-3 text-sm">
-                      <Info label="Price" value={t.price_inr_min ? `₹${t.price_inr_min.toLocaleString("en-IN")}${t.price_inr_max && t.price_inr_max !== t.price_inr_min ? `–${t.price_inr_max.toLocaleString("en-IN")}` : ""}` : "Not stated"} />
-                      <Info label="Sale opens" value={t.sale_start_at ? formatIst(t.sale_start_at) : "Not stated"} />
-                      <Info label="Sale closes" value={t.sale_end_at ? formatIst(t.sale_end_at) : "Not stated"} />
+                      <Info label="Price" value={t.price_inr_min ? `₹${t.price_inr_min.toLocaleString("en-IN")}${t.price_inr_max && t.price_inr_max !== t.price_inr_min ? `–${t.price_inr_max.toLocaleString("en-IN")}` : ""}` : "See ticket page"} />
+                      <Info label="Sale opens" value={t.sale_start_at ? formatIst(t.sale_start_at) : t.availability === "open" ? "On sale now" : t.availability === "sold_out" ? "Sold out" : t.availability === "closed" ? "Closed" : "To be announced"} />
+                      <Info label="Sale closes" value={t.sale_end_at ? formatIst(t.sale_end_at) : t.availability === "sold_out" || t.availability === "closed" ? "—" : "No deadline given"} />
                     </div>
-                    <blockquote className="italic text-[14px] mt-3 pl-3 border-l-2 border-[var(--accent)] text-[var(--muted)]">“{t.evidence_snippet}”</blockquote>
+                    <blockquote title={t.evidence_snippet} className="text-[13px] mt-3 pl-3 border-l-2 border-[var(--accent)] text-[var(--muted)]">{readableEvidence(t.evidence_snippet)}</blockquote>
                   </div>
                 ))}
               </div>
@@ -183,6 +184,25 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       </div>
     </div>
   );
+}
+
+const AVAIL_LABEL: Record<string, string> = { InStock: "In stock", LimitedAvailability: "Limited availability", SoldOut: "Sold out", OutOfStock: "Sold out", PreOrder: "Pre-order", PreSale: "Presale", Discontinued: "Closed", OnlineOnly: "In stock" };
+
+/** Turn a quoted JSON-LD fragment ("name": "Gold" … "price": 200000) into a readable line; plain quotes pass through. */
+function readableEvidence(ev: string): string {
+  if (!/"(name|availability|price|validFrom|availabilityEnds)":/.test(ev)) return `Source says: “${ev}”`;
+  const parts: string[] = [];
+  for (const frag of ev.split(/…|\.\.\./)) {
+    try {
+      const [k, v] = Object.entries(JSON.parse(`{${frag.trim()}}`))[0] as [string, unknown];
+      if (k === "name") parts.push(String(v));
+      else if (k === "availability") parts.push(AVAIL_LABEL[String(v).split("/").pop() ?? ""] ?? String(v).split("/").pop() ?? "");
+      else if (k === "price") parts.push(`₹${Number(v).toLocaleString("en-IN")}`);
+      else if (k === "validFrom") parts.push(`on sale from ${formatIst(new Date(String(v)).toISOString())}`);
+      else if (k === "availabilityEnds") parts.push(`until ${formatIst(new Date(String(v)).toISOString())}`);
+    } catch { /* skip unparseable fragment */ }
+  }
+  return parts.length ? `Ticket page lists: ${parts.join(" · ")}` : `Source says: “${ev}”`;
 }
 
 function Info({ label, value }: { label: string; value: string }) {

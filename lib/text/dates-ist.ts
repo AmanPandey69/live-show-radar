@@ -35,7 +35,7 @@ export function utcToIstTime(iso: string): string {
 
 /** "Sat 14 Nov, 7:00pm IST" (time omitted when unknown). */
 export function formatIst(iso: string | null, opts: { withTime?: boolean; withYear?: boolean } = {}): string {
-  if (!iso) return "date not stated";
+  if (!iso) return "date TBA";
   const dt = DateTime.fromISO(iso, { zone: "utc" }).setZone(IST);
   const day = dt.toFormat(opts.withYear ? "ccc d LLL yyyy" : "ccc d LLL");
   if (opts.withTime === false) return day;

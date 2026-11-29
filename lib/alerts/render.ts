@@ -2,6 +2,7 @@ import travel from "@/config/travel-from-bengaluru.json";
 import type { AlertType, Artist, EventRow, EventSource, TicketTier } from "@/lib/domain/types";
 import { isHomeCity } from "@/lib/text/cities";
 import { formatIst, formatIstDate, humanizeDuration } from "@/lib/text/dates-ist";
+import { ticketLink } from "./ticket-link";
 
 /**
  * Deterministic alert rendering for the email alert and the in-app log.
@@ -14,7 +15,7 @@ const PRESALE = new Set(["presale_card", "presale_membership"]);
 const deadlineText = (t: TicketTier) => {
   if (!t.sale_end_at) return null;
   const inferredTime = t.field_confidence === "inferred" && /T18:29:00/.test(t.sale_end_at); // 23:59 IST default
-  return inferredTime ? `closes ${formatIst(t.sale_end_at, { withTime: false })} (time not stated)` : `closes ${formatIst(t.sale_end_at)}`;
+  return inferredTime ? `closes ${formatIst(t.sale_end_at, { withTime: false })} (time TBA)` : `closes ${formatIst(t.sale_end_at)}`;
 };
 const inferredTag = (t: TicketTier) => (t.field_confidence === "inferred" ? " (inferred)" : "");
 
@@ -28,8 +29,8 @@ export function ticketStatusLine(tiers: TicketTier[], now: Date = new Date()): s
   if (open) {
     const d = deadlineText(open);
     if (d) return `${label(open)} OPEN NOW, ${d}${inferredTag(open)}`;
-    if (open.quantity_note) return `${label(open)} OPEN NOW · LIMITED early-bird window (“${open.quantity_note}”), deadline not stated`;
-    return `${label(open)} OPEN NOW${inferredTag(open)}, deadline not stated`;
+    if (open.quantity_note) return `${label(open)} OPEN NOW · LIMITED early-bird window (“${open.quantity_note}”), no deadline given`;
+    return `${label(open)} OPEN NOW${inferredTag(open)}, no deadline given`;
   }
   const soon = early.find((t) => t.availability === "upcoming");
   if (soon) {
@@ -37,7 +38,7 @@ export function ticketStatusLine(tiers: TicketTier[], now: Date = new Date()): s
       const ms = Date.parse(soon.sale_start_at) - now.getTime();
       return ms > 0 ? `${label(soon)} OPENS ${formatIst(soon.sale_start_at)} (in ${humanizeDuration(ms)})` : `${label(soon)} should be open now (opened ${formatIst(soon.sale_start_at)}), check the link`;
     }
-    return `${label(soon)} announced, opening time not stated`;
+    return `${label(soon)} announced, opening time TBA`;
   }
   const preOpen = pre.find((t) => t.availability === "open" || t.availability === "upcoming");
   if (preOpen) {
@@ -47,14 +48,14 @@ export function ticketStatusLine(tiers: TicketTier[], now: Date = new Date()): s
       const ms = Date.parse(preOpen.sale_start_at) - now.getTime();
       return `PRESALE OPENS ${formatIst(preOpen.sale_start_at)}${ms > 0 ? ` (in ${humanizeDuration(ms)})` : ""} (${who}: “${preOpen.name_raw}”)`;
     }
-    return `PRESALE announced (${who}: “${preOpen.name_raw}”), time not stated`;
+    return `PRESALE announced (${who}: “${preOpen.name_raw}”), time TBA`;
   }
   const gone = early.find((t) => t.availability === "sold_out" || t.availability === "closed");
   const general = tiers.find((t) => !EARLY.has(t.tier_type) && !PRESALE.has(t.tier_type) && t.availability === "open");
   if (gone) return `Early-bird ${gone.availability === "sold_out" ? "SOLD OUT" : "closed"}${general ? " · general tickets on sale" : ""}`;
-  if (early.length) return `Early-bird tier listed (“${early[0].name_raw}”), availability not stated, check the link`;
-  if (general) return "Early-bird: not stated, check the link · tickets on sale";
-  return "Early-bird: not stated, check the link";
+  if (early.length) return `Early-bird tier listed (“${early[0].name_raw}”) · status on ticket page`;
+  if (general) return "Tickets on sale · no early-bird listed";
+  return "No early-bird listed yet · see ticket link";
 }
 
 export interface RenderInput {
@@ -126,12 +127,12 @@ export function renderAlert(i: RenderInput): RenderedAlert {
   const now = i.now ?? new Date();
   const e = i.event;
   const unconfirmed = e.confidence !== "confirmed";
-  const venue = e.venue_name_raw ?? "Venue not stated";
-  const when = e.start_at ? formatIst(e.start_at, { withYear: true }) : e.start_date_local ? `${formatIstDate(e.start_date_local)} (time not stated)` : "Date not stated";
+  const venue = e.venue_name_raw ?? "Venue TBA";
+  const when = e.start_at ? formatIst(e.start_at, { withYear: true }) : e.start_date_local ? `${formatIstDate(e.start_date_local)} (time TBA)` : "Date TBA";
   const doors = e.doors_at ? ` (doors ${formatIst(e.doors_at).split(", ")[1]})` : "";
   const primary = i.sources.filter((s) => s.is_primary);
   const srcList = [...new Map(i.sources.map((s) => [host(s.url), s])).values()].slice(0, 4).map((s) => `${host(s.url)}${s.is_primary ? " (official)" : ""}`);
-  const ticketUrl = e.ticket_url ?? primary[0]?.url ?? null;
+  const ticketUrl = ticketLink(e, i.sources, artistNames(e, i.artists)).url;
   const eventUrl = `${i.appBaseUrl.replace(/\/$/, "")}/event/${e.id}`;
   const tag = `${i.demo ? "[DEMO] " : ""}${unconfirmed ? (e.confidence === "rumoured" ? "RUMOUR · " : "UNCONFIRMED · ") : ""}${TYPE_LABEL[i.type]} · ${e.priority}`;
   const title = `${tag}: ${artistNames(e, i.artists)} in ${e.city}`;

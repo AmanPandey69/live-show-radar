@@ -45,7 +45,7 @@ export function TryAI() {
 
       <div className="panel p-5 min-h-[320px]">
         <div className="text-[11px] font-semibold tracking-[.16em] uppercase text-[#f0abfc] mb-2">2 · What the AI extracted (after the truth check)</div>
-        {!res && !busy && <p className="text-sm muted">Press <b>Run the AI</b>. It usually takes 3–8 seconds.</p>}
+        {!res && !busy && <p className="text-sm muted">Press <b>Run the AI</b>. It usually takes 5–15 seconds.</p>}
         {busy && <div className="text-sm muted animate-pulse">Calling Gemini Flash and checking every quote…</div>}
         {res?.error && <p className="text-sm text-[var(--bad)]">{res.error}</p>}
         {res && !res.error && (
