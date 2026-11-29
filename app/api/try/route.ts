@@ -45,7 +45,8 @@ export async function POST(req: Request) {
   if (body.sample) {
     // A real poster from today's radar (District cover images are JPEG/PNG).
     const events = (await repo.listEvents({ fromDate: today })).filter((e) => e.confidence === "confirmed" && !e.is_demo && e.image_url && /district\.in/.test(e.image_url));
-    const pick = events[Math.floor(Math.random() * Math.min(events.length, 12))];
+    const pool = [...events.filter((e) => e.city === "Bengaluru"), ...events.filter((e) => e.city !== "Bengaluru")].slice(0, 8);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
     if (!pick) return NextResponse.json({ error: "No poster available right now. Try uploading a screenshot." }, { status: 404 });
     try {
       const res = await fetch(pick.image_url!, { headers: { "user-agent": "LiveShowRadar/1.0 (+poster demo)" }, signal: AbortSignal.timeout(12_000) });
@@ -54,6 +55,9 @@ export async function POST(req: Request) {
       if (!res.ok || !IMAGE_TYPES.test(type) || buf.length > 4_500_000) throw new Error(`poster fetch ${res.status} ${type}`);
       image = { mimeType: type, base64: buf.toString("base64") };
       sample = { id: pick.id, title: pick.title };
+      // Like a real post's caption: the listing text from the ticket page we already verified.
+      const when = pick.start_date_local ? new Date(`${pick.start_date_local}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "";
+      body.text = `${pick.title}\n${pick.venue_name_raw ? `${pick.venue_name_raw}, ` : ""}${pick.city}${when ? `\n${when}` : ""}`;
     } catch {
       return NextResponse.json({ error: "Couldn't load today's poster. Try uploading a screenshot instead." }, { status: 502 });
     }
@@ -99,5 +103,5 @@ export async function POST(req: Request) {
     return { candidate, rejected: report.rejected, reason: report.reason, dropped: report.dropped, followed };
   });
 
-  return NextResponse.json({ mode, engine, model: gemini.model, ms: Date.now() - t0, aiError, sample, transcript: checkText.trim().slice(0, 1500), events: checked });
+  return NextResponse.json({ mode, engine, model: gemini.model, ms: Date.now() - t0, aiError, sample, caption: body.sample ? body.text : null, transcript: checkText.trim().slice(0, 1500), events: checked });
 }

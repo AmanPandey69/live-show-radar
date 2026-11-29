@@ -11,7 +11,7 @@ Phase 2 tickets from ₹1,499.`;
 type Tier = { tier_type: string; name_raw: string; price_inr_min: number | null; sale_end_date: string | null; quantity_note: string | null; availability: string };
 type Cand = { artists: { name: string }[]; title: string; venue: string | null; city: string; date: string | null; show_time: string | null; doors_time: string | null; tiers: Tier[] };
 type Ev = { candidate: Cand; rejected: boolean; reason: string | null; dropped: string[]; followed: string[] };
-type Result = { mode: "image" | "text"; engine: string; model: string; ms: number; aiError: string | null; sample: { id: string; title: string } | null; transcript: string; events: Ev[]; error?: string };
+type Result = { mode: "image" | "text"; engine: string; model: string; ms: number; aiError: string | null; sample: { id: string; title: string } | null; caption: string | null; transcript: string; events: Ev[]; error?: string };
 
 /** Downscale to ≤1400px JPEG in the browser: smaller upload, fewer AI tokens. */
 async function toJpeg(file: Blob): Promise<{ mimeType: string; base64: string; preview: string }> {
@@ -88,6 +88,8 @@ export function TryAI() {
   };
 
   const found = res?.events?.filter((e) => !e.rejected) ?? [];
+  // The AI saw a show, but the image doesn't print where/when, so we refuse to guess instead of saying "no concert".
+  const partial = found.length === 0 ? (res?.events ?? []).filter((e) => e.rejected && /city/i.test(e.reason ?? "")) : [];
 
   return (
     <div className="grid lg:grid-cols-2 gap-6 items-start">
@@ -179,6 +181,14 @@ export function TryAI() {
                   <div className="text-sm text-[#a7f3d0]">{found.length > 1 ? `${found.length} shows` : "Real show details"} read from {res.mode === "image" ? "the poster" : "the text"}</div>
                 </div>
               </div>
+            ) : partial.length > 0 ? (
+              <div className="rounded-2xl p-4 bg-[var(--warn-soft)] border border-[#fbbf24]/40 flex items-center gap-3">
+                <div className="text-3xl">🎤</div>
+                <div>
+                  <div className="display text-2xl font-bold">Concert poster found</div>
+                  <div className="text-sm text-[#fde68a]">{partial[0].candidate.artists.map((a) => a.name).join(" + ") || partial[0].candidate.title}: the city/date isn&apos;t printed on it, so we don&apos;t guess. Add the post&apos;s caption in the Text tab.</div>
+                </div>
+              </div>
             ) : (
               <div className="rounded-2xl p-4 bg-[var(--bad-soft)] border border-[#fb7185]/40 flex items-center gap-3">
                 <div className="text-3xl">❌</div>
@@ -209,7 +219,7 @@ export function TryAI() {
               );
             })}
 
-            {res.sample && <p className="text-sm muted">Poster from today&apos;s radar: <Link className="underline" href={`/event/${res.sample.id}`}>{res.sample.title}</Link></p>}
+            {res.sample && <p className="text-sm muted">Real poster from today&apos;s radar, scanned with its ticket-page listing as the caption: <Link className="underline" href={`/event/${res.sample.id}`}>{res.sample.title}</Link></p>}
             {res.engine === "rules" && <p className="text-xs text-[var(--warn)]">AI was busy, so this text was read by our backup rules.</p>}
             {res.transcript && res.mode === "image" && res.engine === "gemini" && (
               <details className="text-xs muted">
