@@ -20,7 +20,10 @@ export interface EventView {
 export async function loadRadar(filters: { city?: string; artist?: string } = {}) {
   const repo = getRepo();
   const today = utcToIstDate(new Date().toISOString());
-  const [events, artists] = await Promise.all([repo.listEvents({ fromDate: today }), repo.listArtists()]);
+  const [all, artists] = await Promise.all([repo.listEvents({ fromDate: today }), repo.listArtists()]);
+  // Public site shows only CONFIRMED real shows: an official ticketing source or 2 independent sources.
+  // Unconfirmed news leads and SAMPLE/demo events stay out of the public radar (still reachable by direct link).
+  const events = all.filter((e) => e.confidence === "confirmed" && !e.is_demo);
   const ids = events.map((e) => e.id);
   const [tiers, sources, settings] = await Promise.all([repo.listTiers(ids), repo.listEventSources(ids), repo.getSettings()]);
   const name = (id: string) => artists.find((a) => a.id === id)?.name ?? "?";

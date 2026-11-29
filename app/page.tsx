@@ -29,7 +29,10 @@ export default async function RadarPage() {
   }));
   const ring = [...views].sort((a, b) => Number(!!b.event.image_url) - Number(!!a.event.image_url)).slice(0, 10)
     .map((v) => ({ id: v.event.id, image: v.event.image_url, artist: nameOf(v), city: v.event.city, date: shortDate(v) }));
-  const marquee = real.map((v) => `${nameOf(v)} · ${v.event.city} · ${shortDate(v)}`);
+  // One entry per artist (their soonest show), each linking to its event page.
+  const seenArtist = new Set<string>();
+  const marquee = real.filter((v) => { const k = nameOf(v); if (seenArtist.has(k)) return false; seenArtist.add(k); return true; })
+    .map((v) => ({ id: v.event.id, text: `${nameOf(v)} · ${v.event.city} · ${shortDate(v)}` }));
   // Lightweight props for the client-side tabs (drop evidence snippets etc.).
   const slim: EventView[] = views.map((v) => ({ ...v, tiers: [], sources: v.sources.map((s) => ({ ...s, snippet: "" })) }));
 
@@ -53,7 +56,7 @@ export default async function RadarPage() {
             <div key={k} className="marquee-track" aria-hidden={k === 1}>
               {marquee.map((m, i) => (
                 <span key={`${k}-${i}`} className="display text-base sm:text-lg font-bold whitespace-nowrap flex items-center gap-10">
-                  <span className={i % 2 ? "text-white/85" : "grad-text"}>{m}</span><span className="text-[#c084fc]">✦</span>
+                  <Link href={`/event/${m.id}`} tabIndex={k === 1 ? -1 : undefined} className={`hover:underline underline-offset-4 ${i % 2 ? "text-white/85 hover:text-white" : "grad-text"}`}>{m.text}</Link><span className="text-[#c084fc]">✦</span>
                 </span>
               ))}
             </div>

@@ -11,7 +11,6 @@ const HOME = "Bengaluru";
 export function ShowTabs({ views }: { views: EventView[] }) {
   const [city, setCity] = useState<string>(HOME);
   const [tab, setTab] = useState<Tab>("all");
-  const [realOnly, setRealOnly] = useState(false);
   const row = useRef<HTMLDivElement>(null);
 
   // Hero stat tiles dispatch {city, tab} to pre-filter this browser.
@@ -20,14 +19,13 @@ export function ShowTabs({ views }: { views: EventView[] }) {
       const d = (e as CustomEvent<{ city?: string; tab?: Tab }>).detail ?? {};
       if (d.city) setCity(d.city);
       if (d.tab) setTab(d.tab);
-      setRealOnly(true);
       row.current?.scrollTo({ left: 0 });
     };
     window.addEventListener("lsr:filter", on);
     return () => window.removeEventListener("lsr:filter", on);
   }, []);
 
-  const base = useMemo(() => views.filter((v) => !realOnly || !v.event.is_demo), [views, realOnly]);
+  const base = views;
   const counts = useMemo(() => {
     const m = new Map<string, number>();
     for (const v of base) m.set(v.event.city, (m.get(v.event.city) ?? 0) + 1);
@@ -80,10 +78,6 @@ export function ShowTabs({ views }: { views: EventView[] }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-2 text-sm muted cursor-pointer select-none mr-1">
-            <input type="checkbox" className="accent-[#a855f7] w-4 h-4" checked={realOnly} onChange={(e) => setRealOnly(e.target.checked)} />
-            Real shows only
-          </label>
           <button aria-label="Scroll left" onClick={() => go(-1)} className="btn !p-0 w-10 h-10">‹</button>
           <button aria-label="Scroll right" onClick={() => go(1)} className="btn !p-0 w-10 h-10">›</button>
         </div>
@@ -103,7 +97,7 @@ export function ShowTabs({ views }: { views: EventView[] }) {
           ))}
         </div>
       )}
-      <div className="text-[11px] dim mt-3">Dashed border = unconfirmed source · Sample = demo data that never sends alerts · swipe or use the arrows</div>
+      <div className="text-[11px] dim mt-3">Every show here is confirmed by an official ticketing site or two independent sources · swipe or use the arrows</div>
     </section>
   );
 }
