@@ -76,7 +76,7 @@ export function TryAI() {
                           <span className={`chip ${t.availability === "open" ? "chip-ok" : t.availability === "unknown" ? "" : "chip-warn"}`}>{t.availability}</span>
                           <span className={`chip ${t.field_confidence === "confirmed" ? "chip-ok" : "chip-warn"}`}>{t.field_confidence}</span>
                         </div>
-                        <div className="mt-1.5 muted">Price: {t.price_inr_min ? `₹${t.price_inr_min}` : NS} · Deadline: {t.sale_end_date ? `${t.sale_end_date}${t.sale_end_time ? ` ${t.sale_end_time}` : " (time not stated)"}` : NS}{t.quantity_note ? ` · ${t.quantity_note}` : ""}</div>
+                        <div className="mt-1.5 muted">Price: {t.price_inr_min ? `₹${t.price_inr_min}` : NS} · Deadline: {t.sale_end_date ? `${t.sale_end_date}${t.sale_end_time ? ` ${t.sale_end_time}` : " (time not in the text)"}` : NS}{t.quantity_note ? ` · ${t.quantity_note}` : ""}</div>
                         <div className="text-xs italic dim mt-1">“{t.evidence}”</div>
                       </div>
                     ))}
