@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { decideAlerts } from "@/lib/alerts/decide";
 import { planReminders } from "@/lib/alerts/reminders";
 import { buildIcs } from "@/lib/alerts/ics";
@@ -91,6 +91,9 @@ describe("Gemini 429 storm", () => {
 });
 
 describe("news adapter through the pipeline (synthetic Bing fixture)", () => {
+  // The fixture's news is dated Oct 2026; freeze "now" so the 14-day freshness window is deterministic.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(NOW); });
+  afterEach(() => { vi.useRealTimers(); });
   it("creates an unconfirmed Local Train event and ignores the tribute night", async () => {
     const { repo, engine } = await setup();
     await repo.updateArtist((await repo.listArtists()).find((a) => a.name === "The Local Train")!.id, { affinity: "must_see" });

@@ -48,7 +48,7 @@ export function HeroCarousel({ slides, stats }: { slides: Slide[]; stats: React.
           {s?.hot && <span className="chip chip-dark">Early-bird open</span>}
         </div>
         <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 items-end">
-          <div>
+          <div className="min-w-0">
             <h1 className="text-[40px] sm:text-[64px] font-extrabold leading-[.95]">
               Never miss a show <span className="grad-text">again.</span>
             </h1>

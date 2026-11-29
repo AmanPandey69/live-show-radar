@@ -15,14 +15,14 @@ export function BigCountdown({ at, label }: { at: string; label: string }) {
   return (
     <div>
       <div className="text-[11px] uppercase tracking-[.16em] text-white/60 font-semibold mb-2">{label}</div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2">
         {parts.map(([l, v], k) => (
-          <div key={l} className="flex items-center gap-2">
-            <div className="rounded-2xl w-[68px] sm:w-[76px] py-2.5 text-center bg-[#0c0717]/80 backdrop-blur-xl border border-white/10">
-              <div className="display text-[28px] sm:text-[32px] font-bold leading-none tabular-nums">{now === null ? "--" : String(v).padStart(2, "0")}</div>
+          <div key={l} className="flex items-center gap-1.5 sm:gap-2">
+            <div className="rounded-2xl w-[58px] sm:w-[76px] py-2 sm:py-2.5 text-center bg-[#0c0717]/80 backdrop-blur-xl border border-white/10">
+              <div className="display text-[22px] sm:text-[32px] font-bold leading-none tabular-nums">{now === null ? "--" : String(v).padStart(2, "0")}</div>
               <div className="text-[10px] text-white/60 mt-1">{l}</div>
             </div>
-            {k < 3 && <span className="text-white/40 text-xl font-bold">:</span>}
+            {k < 3 && <span className="hidden sm:inline text-white/40 text-xl font-bold">:</span>}
           </div>
         ))}
       </div>

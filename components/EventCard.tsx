@@ -36,7 +36,7 @@ export function EventCard({ v }: { v: EventView }) {
   return (
     <Link href={`/event/${e.id}`} className={`pcard flex flex-col ${hot ? "pcard-hot" : ""} ${e.confidence !== "confirmed" ? "unconfirmed" : ""}`}>
       <div className="relative overflow-hidden">
-        <Poster src={e.image_url} name={name} className="pimg aspect-[16/10]" fontSize={30} />
+        <Poster src={e.image_url} name={name} className="pimg aspect-[16/10]" fontSize={24} />
         <div className="absolute inset-0 bg-gradient-to-t from-[#120b24] via-transparent to-transparent" />
         <div className="absolute top-3 left-3"><DateBlock date={e.start_date_local} iso={e.start_at} /></div>
         <div className="absolute top-3 right-3 flex flex-wrap justify-end gap-1.5 max-w-[60%]">
