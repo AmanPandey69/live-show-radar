@@ -11,7 +11,7 @@ type Tier = { tier_type: string; name_raw: string; price_inr_min: number | null;
 type Cand = { artists: { name: string; role: string }[]; title: string; venue: string | null; city: string; date: string | null; show_time: string | null; doors_time: string | null; tiers: Tier[]; other_india_cities: string[]; city_evidence: string; date_evidence: string | null; venue_evidence: string | null };
 type Result = { engine: string; model: string; ms: number; aiError: string | null; events: { candidate: Cand; rejected: boolean; reason: string | null; dropped: string[] }[]; error?: string };
 
-const NS = <span className="text-[var(--warn)]">not stated</span>;
+const NS = <span className="text-[var(--warn)]">not in the text</span>;
 
 export function TryAI() {
   const [text, setText] = useState(SAMPLE);
@@ -39,7 +39,7 @@ export function TryAI() {
         <div className="flex flex-wrap gap-3 items-center mt-3">
           <button onClick={run} disabled={busy} className="btn btn-primary disabled:opacity-60">{busy ? "Gemini is reading…" : "Run the AI →"}</button>
           <button onClick={() => setText(SAMPLE)} className="btn">Reset sample</button>
-          <span className="text-xs dim">Try editing it: remove the deadline and watch it become &quot;not stated&quot;.</span>
+          <span className="text-xs dim">Try editing it: remove the deadline and watch it become &quot;not in the text&quot;.</span>
         </div>
       </div>
 

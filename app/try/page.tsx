@@ -8,7 +8,7 @@ export default function TryPage() {
     <div>
       <PageHeader eyebrow="Live demo · no login" title={<>Try the <span className="grad-text">AI</span></>}>
         Paste any concert announcement (an Instagram caption, a ticket page, a news line). Gemini Flash pulls out the show and ticket tiers,
-        then our truth check keeps only facts it can prove with a quote from your text. Anything unproven becomes &quot;not stated&quot;.
+        then our truth check keeps only facts it can prove with a quote from your text. Anything it can&apos;t prove is marked &quot;not in the text&quot;, never guessed.
         Nothing is saved or emailed.
       </PageHeader>
       <TryAI />

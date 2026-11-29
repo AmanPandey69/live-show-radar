@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="text-sm muted mt-1">Bengaluru first · all of India · alerts within minutes</div>
             </div>
             <div className="text-xs dim leading-relaxed sm:text-right">
-              Gemini Flash only (Google models via OpenRouter)<br />All times IST · every ticket fact quoted or marked “not stated”
+              Gemini Flash only (Google models via OpenRouter)<br />All times IST · every ticket fact is quoted from its source
             </div>
           </div>
         </footer>
